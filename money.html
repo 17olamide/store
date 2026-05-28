@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Receipt Generator</title>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  padding: 20px;
+}
+
+.container {
+  display: flex;
+  gap: 30px;
+}
+
+.box {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  width: 50%;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+input {
+  padding: 10px;
+  margin: 5px;
+  width: 28%;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  border: none;
+  background: purple;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.8;
+}
+
+/* Receipt Styling */
+#receipt {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+  margin: auto;
+  font-size: 14px;
+}
+
+#receipt h2 {
+  text-align: center;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+}
+
+hr {
+  border: 1px dashed #000;
+}
+</style>
+</head>
+
+<body>
+
+<h1> Receipt Generator</h1>
+
+<div class="container">
+
+<!-- INPUT SECTION -->
+<div class="box">
+  <h3>Add Item</h3>
+
+  <input id="item" placeholder="Item Name">
+  <input id="qty" type="number" placeholder="Qty">
+  <input id="price" type="number" placeholder="Price">
+
+  <br>
+  <button onclick="addItem()">Add Item</button>
+  <button onclick="clearAll()">Reset</button>
+
+  <ul id="itemList"></ul>
+
+  <h3>Total: ₦<span id="total">0</span></h3>
+</div>
+
+<!-- RECEIPT PREVIEW -->
+<div class="box">
+  <div id="receipt">
+    <h2>My Store</h2>
+    <p id="date"></p>
+    <hr>
+
+    <div id="receiptItems"></div>
+
+    <hr>
+    <div class="line">
+      <strong>Total</strong>
+      <strong>₦<span id="rTotal">0</span></strong>
+    </div>
+
+    <p style="text-align:center;">Thank you!</p>
+  </div>
+
+  <br>
+  <button onclick="downloadPDF()">Download PDF</button>
+  <button onclick="printReceipt()">Print</button>
+</div>
+
+</div>
+
+<script>
+let total = 0;
+
+// Set current date
+document.getElementById("date").innerText = new Date().toLocaleString();
+
+function addItem() {
+  let item = document.getElementById("item").value;
+  let qty = document.getElementById("qty").value;
+  let price = document.getElementById("price").value;
+
+  if (!item || qty <= 0 || price <= 0) {
+    alert("Enter valid item details");
+    return;
+  }
+
+  let itemTotal = qty * price;
+  total += itemTotal;
+
+  // List display
+  document.getElementById("itemList").innerHTML +=
+    `<li>${item} - ${qty} x ₦${price} = ₦${itemTotal}</li>`;
+
+  // Receipt display
+  document.getElementById("receiptItems").innerHTML +=
+    `<div class="line">
+        <span>${item} (${qty}x)</span>
+        <span>₦${itemTotal}</span>
+     </div>`;
+
+  document.getElementById("total").innerText = total;
+  document.getElementById("rTotal").innerText = total;
+
+  // Clear inputs
+  document.getElementById("item").value = "";
+  document.getElementById("qty").value = "";
+  document.getElementById("price").value = "";
+}
+
+// Reset everything
+function clearAll() {
+  total = 0;
+  document.getElementById("itemList").innerHTML = "";
+  document.getElementById("receiptItems").innerHTML = "";
+  document.getElementById("total").innerText = 0;
+  document.getElementById("rTotal").innerText = 0;
+}
+
+// Download as PDF
+async function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+
+  let receipt = document.getElementById("receipt");
+
+  let canvas = await html2canvas(receipt);
+  let imgData = canvas.toDataURL("image/png");
+
+  let pdf = new jsPDF();
+  pdf.addImage(imgData, 'PNG', 10, 10);
+  pdf.save("receipt.pdf");
+}
+
+// Print
+function printReceipt() {
+  let content = document.getElementById("receipt").innerHTML;
+  let win = window.open("", "", "width=400,height=600");
+  win.document.write(content);
+  win.document.close();
+  win.print();
+}
+</script>
+
+</body>
+</html>
